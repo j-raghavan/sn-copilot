@@ -9,6 +9,7 @@ import {createOpenAIClient} from './openai';
 import {createGeminiClient} from './gemini';
 import {createDeepSeekClient} from './deepseek';
 import {createOpenRouterClient} from './openrouter';
+import {createVeniceClient} from './venice';
 import type {ProviderClient, ProviderId} from './ProviderClient';
 
 export const createProviderClient = (
@@ -26,5 +27,7 @@ export const createProviderClient = (
       return createDeepSeekClient(fetchFn);
     case 'openrouter':
       return createOpenRouterClient(fetchFn);
+    case 'venice':
+      return createVeniceClient(fetchFn);
   }
 };

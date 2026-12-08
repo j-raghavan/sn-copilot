@@ -6,7 +6,7 @@
 // number than ship a real bank account through.
 //
 // Applied unconditionally on the DeepSeek (text-only) path. Vision
-// providers (Anthropic / OpenAI / Gemini / OpenRouter) skip this step
+// providers (Anthropic / OpenAI / Gemini / OpenRouter / Venice) skip this step
 // because the page screenshot already carries any PII visible on the
 // page — scrubbing the text payload while shipping the image would be
 // theatre.

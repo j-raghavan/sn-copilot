@@ -16,9 +16,30 @@ import {
 // carries the page image. Image-capable is decided by provider id, so
 // on a router this is the one way a model choice can break a send —
 // the bare status alone doesn't tell the user what to change.
-const IMAGE_UNSUPPORTED_RE = /support image input/i;
-const IMAGE_UNSUPPORTED_HINT =
-  "this model can't read images. Choose one that accepts image input.";
+// The rest are Venice's documented error bodies, each with a fix the
+// user can act on that the bare status doesn't convey.
+const BODY_HINTS: ReadonlyArray<readonly [RegExp, string]> = [
+  [
+    /support image input/i,
+    "this model can't read images. Choose one that accepts image input.",
+  ],
+  [
+    /insufficient usd or diem balance/i,
+    'out of credits. Add credits at venice.ai/settings/api.',
+  ],
+  [
+    /api key (usd|diem) spend limit exceeded/i,
+    'this API key hit its spend limit. Raise it in your Venice API settings.',
+  ],
+  [
+    /only available to pro users/i,
+    'this model needs a Venice Pro subscription.',
+  ],
+  [
+    /exceeds the model's maximum context/i,
+    'this conversation is too long. Start a new chat.',
+  ],
+];
 
 export const sanitizeProviderError = (err: unknown): string => {
   // Checked first: a ProviderStopError carries a specific reason, and
@@ -33,9 +54,8 @@ export const sanitizeProviderError = (err: unknown): string => {
   const httpMatch = raw.match(/^([a-zA-Z][a-zA-Z0-9_-]*):\s*HTTP\s+(\d+)/);
   if (httpMatch) {
     const summary = `${httpMatch[1]}: HTTP ${httpMatch[2]}`;
-    return IMAGE_UNSUPPORTED_RE.test(raw)
-      ? `${summary} — ${IMAGE_UNSUPPORTED_HINT}`
-      : summary;
+    const hint = BODY_HINTS.find(([re]) => re.test(raw))?.[1];
+    return hint ? `${summary} — ${hint}` : summary;
   }
   return 'Provider request failed.';
 };

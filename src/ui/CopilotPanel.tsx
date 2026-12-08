@@ -66,6 +66,7 @@ const PROVIDER_LABEL_FOR_ACTIVE: Record<ProviderId, string> = {
   gemini: 'Gemini',
   deepseek: 'DeepSeek',
   openrouter: 'OpenRouter',
+  venice: 'Venice',
 };
 
 export default function CopilotPanel(

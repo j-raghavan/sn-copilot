@@ -28,7 +28,7 @@ export interface ProviderRequest {
   systemPrompt: string;
   userText: string;
   // Optional base64-encoded PNG of the current page. Image-capable
-  // providers (anthropic, openai, gemini, openrouter) attach it as an
+  // providers (anthropic, openai, gemini, openrouter, venice) attach it as an
   // image part alongside the text; deepseek (text-only) drops it with
   // a warn.
   imageBase64?: string;

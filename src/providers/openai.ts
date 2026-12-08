@@ -55,6 +55,9 @@ export type ChatCompletionsConfig = {
   // Sent alongside auth + content-type, which are spread after these
   // and win on an exact-case key clash.
   extraHeaders?: Record<string, string>;
+  // Provider-specific top-level fields; spread first so they can never
+  // replace model, token cap, or messages.
+  extraBody?: Record<string, unknown>;
 };
 
 export const createChatCompletionsClient = (
@@ -90,6 +93,7 @@ export const createChatCompletionsClient = (
       content: t.text,
     }));
     const body = {
+      ...config.extraBody,
       model: opts.model,
       ...tokenCap,
       messages: [

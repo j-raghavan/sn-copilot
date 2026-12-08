@@ -13,13 +13,13 @@ In notes there is also **PilotChat**: write a question by hand on a full-screen 
 
 ## Privacy is yours, not ours
 
-This plugin has **no backend**. It does not run a service, route your traffic through anyone's server, or hold a key on your behalf. You bring your own API key for Anthropic, OpenAI, Google Gemini, DeepSeek, or OpenRouter; the plugin places your request directly against that provider's API and shows the response. (OpenRouter is itself a router: it passes each request on to the vendor of the model you picked, so choose it only if you're happy for both to see it.)
+This plugin has **no backend**. It does not run a service, route your traffic through anyone's server, or hold a key on your behalf. You bring your own API key for Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter, or Venice; the plugin places your request directly against that provider's API and shows the response. (OpenRouter is itself a router: it passes each request on to the vendor of the model you picked, so choose it only if you're happy for both to see it.)
 
 **What that means concretely:**
 
 - **You own the key.** It lives in a text file in `MyStyle/SnCopilot/` on your device — created by you, never uploaded by us, never copied off the device by the plugin. You can [optionally encrypt it with a PIN](#optional-encrypt-your-key-with-a-pin) so other plugins on the same device can't read it.
 - **You own the conversation.** Requests go from your device to the provider you chose. We never see them. There is no "Copilot history" stored anywhere outside your provider's account.
-- **You own the audit.** Every billable request shows up on **your** OpenAI / Anthropic / Google / DeepSeek / OpenRouter dashboard, with timestamps and token counts. You can revoke the key, rotate it, see exactly what it cost, and stop in one click.
+- **You own the audit.** Every billable request shows up on **your** OpenAI / Anthropic / Google / DeepSeek / OpenRouter / Venice dashboard, with timestamps and token counts. You can revoke the key, rotate it, see exactly what it cost, and stop in one click.
 
 ### How this differs from other e-ink AI plugins
 
@@ -57,12 +57,13 @@ https://github.com/user-attachments/assets/ac096146-8aee-4304-af62-0f9a9776485b
 
 ## Quick start
 
-1. **Pick a provider** and grab a key from their console. We ship templates for five:
+1. **Pick a provider** and grab a key from their console. We ship templates for six:
    - [Anthropic Claude](https://console.anthropic.com/) — `templates/copilot-key-anthropic.txt`
    - [OpenAI](https://platform.openai.com/api-keys) — `templates/copilot-key-openai.txt`
    - [Google Gemini](https://aistudio.google.com/app/apikey) — `templates/copilot-key-gemini.txt`
    - [DeepSeek](https://platform.deepseek.com/api_keys) — `templates/copilot-key-deepseek.txt` *(text-only; the page image is not sent)*
    - [OpenRouter](https://openrouter.ai/settings/keys) — `templates/copilot-key-openrouter.txt` *(one key for models from many vendors)*
+   - [Venice](https://venice.ai/settings/api) — `templates/copilot-key-venice.txt`
 
 2. **Create the directory on your Supernote** and copy the template:
 
@@ -97,6 +98,7 @@ That's it. There is no account to create, no service to register against, no com
 | Google Gemini | `gemini-2.5-flash` | yes | Lowest-cost Gemini with vision; high context window. |
 | DeepSeek | `deepseek-chat` | no — text only | Cheapest LLM available; fine for typed-text notes / extracted PDF text, no image support. |
 | OpenRouter | `google/gemini-2.5-flash` | yes, if the model takes images | Same low-cost vision model as the Gemini template, billed through OpenRouter. |
+| Venice | `default_vision` | yes, if the model takes images | Venice's alias for its current default vision model, so the template keeps working as Venice changes models. |
 
 You can change `model=` to any model the provider exposes — the plugin doesn't allow-list. If a model name is wrong the provider returns an HTTP error, which is shown in the chat as `Error: <provider>: HTTP <status>`.
 
@@ -112,7 +114,7 @@ key=sk-ant-...
 
 | Field | Required | What goes in it |
 |---|---|---|
-| `provider` | yes | `anthropic`, `openai`, `gemini`, `deepseek` or `openrouter`. It must match the provider in the filename. |
+| `provider` | yes | `anthropic`, `openai`, `gemini`, `deepseek`, `openrouter` or `venice`. It must match the provider in the filename. |
 | `model` | yes | The model id, exactly as the provider spells it. |
 | `key` | yes | Your API key. |
 | `default_provider` | only with two or more key files | The provider Copilot should use. See [More than one provider](#more-than-one-provider). |
@@ -192,6 +194,20 @@ One OpenRouter key reaches models from many vendors. `model=` is the OpenRouter 
 
 OpenRouter forwards each request to the model's vendor (Google for `google/gemini-2.5-flash`), so both OpenRouter and that vendor receive your prompt and the page image. OpenRouter's privacy settings let you restrict which upstream providers may handle your requests.
 
+### Venice
+
+Get a key at [venice.ai/settings/api](https://venice.ai/settings/api) and start from `templates/copilot-key-venice.txt`:
+
+```text
+provider=venice
+model=default_vision
+key=VENICE_INFERENCE_KEY_...
+```
+
+`default_vision` is Venice's alias for its current default vision model. You can use any model id from Venice's text model list instead; the page image goes with quick actions, Grill, PilotChat and any question about the page, so pick one that supports vision. Older keys starting `VENICE-INFERENCE-KEY-`, or with no prefix, work as issued.
+
+Copilot turns off Venice's own default system prompt, so only Copilot's instructions reach the model. When your balance runs out or the key hits its spend limit, the chat says so, e.g. `Error: venice: HTTP 402 — out of credits. Add credits at venice.ai/settings/api.`
+
 ### More than one provider
 
 You can keep key files for several providers side by side. Add `default_provider=` to one of them to say which one Copilot uses:
@@ -233,7 +249,7 @@ A full-screen page where you write a question with the pen and the answer is wri
 - On **New**, **Discard** starts a fresh page and the old conversation is gone.
 - After an Insert from Close, carry on and Insert again in the same note: the copy you inserted is replaced by the whole conversation, in the same place. If that copy has changed since (you wrote on it, or its pages moved), it is left alone and the new one is added after the page you are on.
 
-**What it needs:** PilotChat answers with the key you set up for Copilot, so set Copilot up first. It reads your handwriting as an image, so it needs Anthropic, OpenAI, Gemini or OpenRouter (with a model that takes images); DeepSeek is text-only and can't. With no key, locked keys, or DeepSeek, PilotChat opens to a message saying what to do instead of the writing page.
+**What it needs:** PilotChat answers with the key you set up for Copilot, so set Copilot up first. It reads your handwriting as an image, so it needs Anthropic, OpenAI, Gemini, OpenRouter or Venice (with a model that takes images on the last two); DeepSeek is text-only and can't. With no key, locked keys, or DeepSeek, PilotChat opens to a message saying what to do instead of the writing page.
 
 **What it sends:** an image of the question you just wrote, cropped to your writing, plus the earlier questions and answers of the conversation as text. Nothing else from the note.
 
@@ -349,7 +365,7 @@ The Supernote plugin runtime gives every installed plugin the same filesystem ac
 
 Two mitigations, in increasing strength:
 
-1. **Provider-side spend cap (always do this).** On the Anthropic / OpenAI / Google / DeepSeek / OpenRouter dashboard, set a low monthly budget on the API key Copilot uses. A stolen key is then annoying instead of expensive. Use a *dedicated* key for Copilot that has no other entitlements.
+1. **Provider-side spend cap (always do this).** On the Anthropic / OpenAI / Google / DeepSeek / OpenRouter / Venice dashboard, set a low monthly budget on the API key Copilot uses. A stolen key is then annoying instead of expensive. Use a *dedicated* key for Copilot that has no other entitlements.
 2. **Encrypt the key with a PIN (opt-in).** See the section below.
 
 ## Optional: encrypt your key with a PIN

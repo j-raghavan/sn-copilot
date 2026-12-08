@@ -23,7 +23,7 @@
  * disabled by the re-entrancy guard in src/reentrancy.
  *
  * Privacy: there is no per-message redaction toggle. On vision
- * providers (Anthropic / OpenAI / Gemini / OpenRouter) the page
+ * providers (Anthropic / OpenAI / Gemini / OpenRouter / Venice) the page
  * screenshot is always sent verbatim. On DeepSeek (text-only) the
  * outbound text has emails and 7+ digit runs scrubbed automatically.
  */
@@ -442,7 +442,7 @@ export default function ChatView(props: ChatViewProps): React.JSX.Element {
       // the await entirely.
       const ctx = attachContext ? await getPageContext() : null;
       // Vision capability is purely a property of the provider —
-      // anthropic / openai / gemini / openrouter get the page image,
+      // anthropic / openai / gemini / openrouter / venice get the page image,
       // deepseek doesn't. For text-only providers we silently scrub emails
       // and long digit runs (the only place redaction can actually
       // help, since there's no image channel). For image-capable
