@@ -1,0 +1,19 @@
+# Copilot key file — Venice.
+#
+# Copy this file to /storage/emulated/0/MyStyle/SnCopilot/ on the
+# Supernote (USB or cloud sync), replace KEY with your real Venice
+# API key, choose a vision-capable MODEL, then tap the Copilot sidebar
+# button. Nothing else to do.
+#
+# - default_vision is Venice's alias for its current default vision
+#   model. Any model id listed with vision support works too.
+# - The page screenshot is sent to Venice on every chat send. Avoid
+#   opening sensitive pages while Copilot is active.
+# - Lines starting with '#' are comments. Blank lines are ignored.
+# - First time you open Copilot Settings after dropping this file,
+#   you'll be offered a one-time choice to encrypt the key with a PIN
+#   (recommended) or keep the plaintext file. See README.md.
+
+provider=venice
+model=default_vision
+key=VENICE_INFERENCE_KEY_REPLACE-ME

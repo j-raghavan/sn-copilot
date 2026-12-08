@@ -48,6 +48,13 @@ describe('unavailableReason', () => {
     ).toBeNull();
   });
 
+  it('is ready with a Venice key, which carries the page image', () => {
+    const venice = {...KEY, provider: 'venice'} as KeyFile;
+    expect(
+      unavailableReason({kind: 'plaintext', files: [venice]}, venice),
+    ).toBeNull();
+  });
+
   it('asks for a provider that can see when the key cannot', () => {
     const deepseek = {...KEY, provider: 'deepseek'} as KeyFile;
     expect(

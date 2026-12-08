@@ -11,7 +11,8 @@ export type ProviderId =
   | 'openai'
   | 'gemini'
   | 'deepseek'
-  | 'openrouter';
+  | 'openrouter'
+  | 'venice';
 
 export const PROVIDER_IDS: readonly ProviderId[] = [
   'anthropic',
@@ -19,6 +20,7 @@ export const PROVIDER_IDS: readonly ProviderId[] = [
   'gemini',
   'deepseek',
   'openrouter',
+  'venice',
 ] as const;
 
 // Parsed contents of one copilot-key-<provider>.txt file. Produced by

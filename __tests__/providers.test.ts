@@ -22,6 +22,7 @@ import {
 import {createGeminiClient} from '../src/providers/gemini';
 import {createDeepSeekClient} from '../src/providers/deepseek';
 import {createOpenRouterClient} from '../src/providers/openrouter';
+import {createVeniceClient} from '../src/providers/venice';
 import {createProviderClient} from '../src/providers/index';
 import {
   finiteOrUndefined,
@@ -705,6 +706,16 @@ describe('stop-reason mapping — per provider', () => {
   });
 
   it.each([
+    ['stop', 'complete'],
+    ['length', 'truncated'],
+    ['content_filter', 'refused'],
+    [undefined, 'unknown'],
+  ])('venice: finish_reason %p → %s', async (finish, expected) => {
+    const r = await sendWith(createVeniceClient, oaBody(finish));
+    expect(r.stopReason).toBe(expected);
+  });
+
+  it.each([
     ['end_turn', 'complete'],
     ['stop_sequence', 'complete'],
     ['max_tokens', 'truncated'],
@@ -831,6 +842,7 @@ describe('boundary hardening — hostile provider JSON', () => {
     ['openai', createOpenAIClient],
     ['deepseek', createDeepSeekClient],
     ['openrouter', createOpenRouterClient],
+    ['venice', createVeniceClient],
   ] as const)('%s coerces a non-string content rather than trusting it', async (_n, make) => {
     // A non-string here previously made the caller's text.trim() throw
     // with "text.trim is not a function".
@@ -904,6 +916,7 @@ describe('INV1 — no sampling parameters on any provider', () => {
     ['gemini', createGeminiClient],
     ['deepseek', createDeepSeekClient],
     ['openrouter', createOpenRouterClient],
+    ['venice', createVeniceClient],
   ] as const)('%s sends no temperature/top_p/top_k/penalties', async (_n, make) => {
     // Every current flagship model rejects non-default sampling, so
     // adding a temperature control would break them all at once.
@@ -936,7 +949,7 @@ describe('INV1 — no sampling parameters on any provider', () => {
 describe('createProviderClient — registry', () => {
   const fetchFn = jest.fn();
 
-  it.each(['anthropic', 'openai', 'gemini', 'deepseek', 'openrouter'] as const)(
+  it.each(['anthropic', 'openai', 'gemini', 'deepseek', 'openrouter', 'venice'] as const)(
     'returns a client whose id is %s',
     id => {
       const c = createProviderClient(id, fetchFn as unknown as typeof fetch);

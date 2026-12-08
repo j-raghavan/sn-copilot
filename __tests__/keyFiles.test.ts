@@ -54,6 +54,7 @@ describe('matchKeyFilename — tolerance map', () => {
     ['copilot-key-deepseek.txt', 'deepseek'],
     ['copilot-key-openrouter.txt', 'openrouter'],
     ['copilot-key-open-router.txt', 'openrouter'],
+    ['copilot-key-venice.txt', 'venice'],
   ])('%s → %s', (filename, expected) => {
     expect(matchKeyFilename(filename)).toBe(expected);
   });

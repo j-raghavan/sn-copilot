@@ -29,6 +29,41 @@ describe('sanitizeProviderError', () => {
     );
   });
 
+  // Bodies are Venice's documented messages (docs.venice.ai/api-reference/error-codes).
+  it.each([
+    [
+      402,
+      'Insufficient USD or Diem balance to complete request. Visit https://venice.ai/settings/api to add credits.',
+      'out of credits. Add credits at venice.ai/settings/api.',
+    ],
+    [
+      402,
+      'API key USD spend limit exceeded. Your account may still have USD balance, but this API key has reached its configured USD spending limit.',
+      'this API key hit its spend limit. Raise it in your Venice API settings.',
+    ],
+    [
+      402,
+      'API key DIEM spend limit exceeded. Your account may still have DIEM balance, but this API key has reached its configured DIEM spending limit.',
+      'this API key hit its spend limit. Raise it in your Venice API settings.',
+    ],
+    [
+      401,
+      'This model is only available to Pro users',
+      'this model needs a Venice Pro subscription.',
+    ],
+    [
+      400,
+      "Your request exceeds the model's maximum context. Please reduce your prompt or completion length.",
+      'this conversation is too long. Start a new chat.',
+    ],
+  ])('venice HTTP %i explains what to do', (status, message, hint) => {
+    expect(
+      sanitizeProviderError(
+        new Error(`venice: HTTP ${status} — ${JSON.stringify({error: message})}`),
+      ),
+    ).toBe(`venice: HTTP ${status} — ${hint}`);
+  });
+
   it('keeps other 404s to provider + status', () => {
     expect(
       sanitizeProviderError(

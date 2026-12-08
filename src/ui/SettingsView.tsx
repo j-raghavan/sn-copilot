@@ -87,6 +87,7 @@ const PROVIDER_LABEL: Record<ProviderId, string> = {
   gemini: 'Google (Gemini)',
   deepseek: 'DeepSeek',
   openrouter: 'OpenRouter',
+  venice: 'Venice',
 };
 
 type TestStatus =
@@ -601,7 +602,8 @@ function SettingsViewBody(props: {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Privacy</Text>
         <Text testID="settings-privacy-note" style={styles.privacyNote}>
-          On vision providers (Anthropic / OpenAI / Gemini / OpenRouter)
+          On vision providers (Anthropic / OpenAI / Gemini / OpenRouter /
+          Venice)
           the page screenshot and any transcribed text are sent verbatim
           — no on-device redaction. On DeepSeek (text-only) emails and
           7+ digit runs are scrubbed from the outbound text. Either
